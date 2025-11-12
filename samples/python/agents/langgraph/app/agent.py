@@ -11,6 +11,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.prebuilt import create_react_agent
+from langchain_openai import AzureChatOpenAI
 from pydantic import BaseModel
 
 
@@ -80,6 +81,16 @@ class CurrencyAgent:
         model_source = os.getenv('model_source', 'google')
         if model_source == 'google':
             self.model = ChatGoogleGenerativeAI(model='gemini-2.0-flash')
+
+        elif model_source == 'azure':
+            self.model = AzureChatOpenAI(
+                    azure_deployment=os.getenv('AZURE_OPENAI_DEPLOYMENT_NAME'),
+                    openai_api_version=os.getenv('AZURE_OPENAI_API_VERSION'),
+                    azure_endpoint=os.getenv('AZURE_OPENAI_ENDPOINT'),
+                    api_key=os.getenv('AZURE_OPENAI_API_KEY'),
+                    temperature=0,
+                    stream_usage=True
+            )
         else:
             self.model = ChatOpenAI(
                 model=os.getenv('TOOL_LLM_NAME'),

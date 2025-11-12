@@ -40,10 +40,29 @@ class MissingAPIKeyError(Exception):
 def main(host, port):
     """Starts the Currency Agent server."""
     try:
-        if os.getenv('model_source', 'google') == 'google':
+        model_source = os.getenv('model_source', 'google')
+
+        if model_source == 'google':
             if not os.getenv('GOOGLE_API_KEY'):
                 raise MissingAPIKeyError(
                     'GOOGLE_API_KEY environment variable not set.'
+                )
+        elif model_source == 'azure':
+            if not os.getenv('AZURE_OPENAI_ENDPOINT'):
+                raise MissingAPIKeyError(
+                    'AZURE_OPENAI_ENDPOINT environment variable not set.'
+                )
+            if not os.getenv('AZURE_OPENAI_API_KEY'):
+                raise MissingAPIKeyError(
+                    'AZURE_OPENAI_API_KEY environment variable not set.'
+                )
+            if not os.getenv('AZURE_OPENAI_API_VERSION'):
+                raise MissingAPIKeyError(
+                    'AZURE_OPENAI_API_VERSION environment variable not set.'
+                )
+            if not os.getenv('AZURE_OPENAI_DEPLOYMENT_NAME'):
+                raise MissingAPIKeyError(
+                    'AZURE_OPENAI_DEPLOYMENT_NAME environment variable not set.'
                 )
         else:
             if not os.getenv('TOOL_LLM_URL'):
@@ -66,7 +85,6 @@ def main(host, port):
         agent_card = AgentCard(
             name='Currency Agent',
             description='Helps with exchange rates for currencies',
-            # url=f'http://{host}:{port}/',
             url=os.getenv('HOST_OVERRIDE', f'http://{host}:{port}/'),
             version='1.0.0',
             default_input_modes=CurrencyAgent.SUPPORTED_CONTENT_TYPES,
