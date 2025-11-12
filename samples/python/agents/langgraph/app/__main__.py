@@ -66,7 +66,8 @@ def main(host, port):
         agent_card = AgentCard(
             name='Currency Agent',
             description='Helps with exchange rates for currencies',
-            url=f'http://{host}:{port}/',
+            # url=f'http://{host}:{port}/',
+            url=os.getenv('HOST_OVERRIDE', f'http://{host}:{port}/'),
             version='1.0.0',
             default_input_modes=CurrencyAgent.SUPPORTED_CONTENT_TYPES,
             default_output_modes=CurrencyAgent.SUPPORTED_CONTENT_TYPES,
